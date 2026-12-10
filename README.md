@@ -1,4 +1,110 @@
 # NeuronWireless_sonsei
+
+## GLUPSK fork
+
+Dygma's Sonsei firmware 1.2.0 (tag `Sonsei_v1.2.0`) with fixes for Autoshift and Superkeys.
+The fixed firmware is on branch `sonsei-v1.2.0-glupsk`. Branch `main` is Dygma's code, unchanged.
+
+<div align="center"><a href="sonsei.jpg"><img src="sonsei.jpg" alt="Dygma Sonsei on a Lenovo Yoga 14 inch" width="300"></a></div>
+
+## GLUPSK changes
+
+Only the key logic on the "Neuron" main chip (nRF52840). Everything else is Dygma's 1.2.0 code.
+
+- Autoshift, in [kaleidoscope_adapter, branch `fix-autoshift-rollover`](https://github.com/glupsk/kaleidoscope_adapter/tree/fix-autoshift-rollover):
+  - A fast roll no longer types its first key twice: "mou" came out as "momu".
+  - Keys held while Autoshift sends a letter are no longer typed twice.
+  - A letter rolled after a Superkey's tap now gets its Autoshift: Space and then a long press of "i" typed " iiiii" instead of " I". This takes changes in Qukeys, which runs every Superkey with just a tap and a modifier or layer hold.
+  - In a very fast roll after such a Superkey, two letters no longer swap places.
+  - A capital let go at the same moment as another letter's tap is no longer typed again.
+  - With Ctrl, Alt, Shift or Win held, an Autoshift key is sent at once, so shortcuts work whichever key comes up first. Ctrl+A typed a plain "a" when Ctrl came up first, and a long press sent Ctrl+Shift+A.
+  - A letter rolled after any other Superkey's tap, such as one with an Enter hold, now gets its Autoshift too. This takes a small addition to the Superkey code, in Kaleidoscope-Dygma.
+  - Still open: if a modifier and an Autoshift letter go down in the very same millisecond, the letter can come out without the modifier, for example "a" instead of Ctrl+A. Pressing the modifier even 1 ms earlier works. Likewise, a letter that goes down in the same millisecond as a Superkey comes up gets no Autoshift.
+- Superkeys, in [Kaleidoscope-Dygma, branch `fix-superkeys`](https://github.com/glupsk/Kaleidoscope-Dygma/tree/fix-superkeys):
+  - Keys rolled after a Superkey are typed once and in order. A Superkey's Space followed quickly by "(" typed "( (" instead of " (".
+  - Keys are no longer typed twice when a Superkey fires with Shift held.
+  - A quick second tap of a Superkey is no longer lost.
+
+On this branch, `libraries` points at glupsk's NeuronWirelessLibs fork, whose `kaleidoscope_adapter` points at glupsk's kaleidoscope_adapter fork, which brings in both sets of fixes. All other sub-repos are Dygma's, at the commits Sonsei 1.2.0 uses.
+
+## GLUPSK clone
+
+Clone this branch with all its sub-repos. Dygma lists most sub-repos with SSH addresses. The `-c` setting fetches them over HTTPS instead, so no GitHub key is needed.
+
+```bash
+git -c "url.https://github.com/.insteadOf=git@github.com:" clone --recurse-submodules -b sonsei-v1.2.0-glupsk https://github.com/glupsk/NeuronWireless_sonsei.git
+```
+
+## GLUPSK build
+
+Tested on Ubuntu 26.04 in WSL.
+
+1. Install make, bzip2, and Python 3 with numpy and IntelHex:
+
+   ```bash
+   sudo apt install make bzip2 python-is-python3 python3-numpy python3-intelhex
+   ```
+
+2. Get Arm's GCC 10.3, the version Dygma builds with. Newer GCC versions are not tested.
+   Its MD5 is `2383e4eb4ea23f248d33adc70dc3227e`.
+
+   ```bash
+   curl -L -O https://developer.arm.com/-/media/Files/downloads/gnu-rm/10.3-2021.10/gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2
+   tar -xjf gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2
+   export ARM_GCC="$PWD/gcc-arm-none-eabi-10.3-2021.10/bin"
+   ```
+
+3. Get Nordic's nRF5 SDK 17.1.0 and unpack it into `libraries/SDK`. It isn't in any repo.
+   Its MD5 is `024efaa45cf2294a60f6308caba28e6e`.
+
+   ```bash
+   curl -L -O https://nsscprodmedia.blob.core.windows.net/prod/software-and-other-downloads/sdks/nrf5/binaries/nrf5_sdk_17.1.0_ddde560.zip
+   python3 -m zipfile -e nrf5_sdk_17.1.0_ddde560.zip NeuronWireless_sonsei/libraries/SDK/
+   ```
+
+4. Build:
+
+   ```bash
+   cd NeuronWireless_sonsei/build
+   rm -rf release
+   PATH="$ARM_GCC:$PATH" make release SONSEI_NEURON_FW_VERSION=v1.2.0 SONSEI_FW_VERSION=v1.2.0+glupsk
+   ```
+
+   The result is `release/NeuronWireless_sonsei_sealed.bin`. The build is reproducible, so its SHA-256 should be `e30e84f9fafd8e857e8e8c7edf168acb720d9c56857e9e6d1cd5a2e2fe05577e`.
+
+   `v1.2.0+glupsk` is the version Bazecor shows. Bazecor ignores the part after `+`, so it treats this as 1.2.0 and doesn't offer to replace it with Dygma's 1.2.0.
+
+## GLUPSK install with Bazecor
+
+You do this at your own risk. I have found no Dygma documentation regarding how to force a Sonsei into bootloader mode, so a firmware that doesn't start may be hard to recover.
+
+These steps are from installing this build with Bazecor 1.13.0 on Windows.
+
+1. Make a folder holding the two files:
+   - `Wireless_neuron.bin` from renaming our build file.
+   - `keyscanner.bin` from Dygma's [Sonsei 1.2.0 release](https://github.com/Dygmalab/Firmware-release/releases/tag/Sonsei_v1.2.0).
+1. Set the keyboard switch to USB and plug in the keyboard to a USB port directly on the computer.
+2. Open Bazecor.
+3. Under "Keyboard Manager" connect to the keyboard.
+4. Under "Firmware Update" and "Update to the version", click the chip icon with tooltip "Install a custom firmware".
+5. Click "Select folder" and choose the folder containing the two bin files from step 1. Both files get a check mark and "Ready for installation".
+6. Click "Add custom firmware". The version box now says "Custom firmware".
+7. Click "Reflash".
+8. Click "Let's start".
+9. Beyond this is the point of no return. Follow the on-screen instruction "Tap the Top Left Key". Bazecor flashes right half, left half and then the Neuron.
+10. Click "Restore last backup".
+11. Right away, before switching keyboard to BT, remove the bluetooth pairing on every device it was paired with. Only when pairings are gone from all devices, set the switch to BT and pair it again. If any device still has the old pairing while BT is switched on and pairing, the keyboard can end up in some kind of "undefined" state.
+    - Trivia: This accidentally happened to me when I updated to the latest firmware soon after receiving the keyboard. One of my computers tried to connect over BT while my keyboard was in BT pairing and caused the keyboard to go dark and unresponsive. After switching between USB/OFF/BT a few times in shear panic! I eventually saw the keyboard appear in Bazecor. All key and light settings were zeroed out (probably part reason the keyb appeared unresponsive) so I did a successful factory reset. I haven't looked into the issue further, so I can't provide further detail regarding exactly what caused it or which of the things I tried finally solved it. 
+
+To go back to Dygma's firmware, install the two files from Dygma's release the same way.
+
+---
+
+DYGMA'S ORIGINAL README FOLLOWS.
+
+---
+
+# NeuronWireless_sonsei
 nRF MCU family version for the Neuron Platform
 
 ## Cloning the Repository with Submodules
@@ -111,6 +217,6 @@ arm-none-eabi-g++ --version
 
 1. Download and install 'nRF Connect for Desktop' from this link: [nRF Connect for Desktop](https://www.nordicsemi.com/Products/Development-tools/nrf-connect-for-desktop).
 
-2. Open 'nRF Connect for Desktop' and install the ‘Programmer’ app to flash the project onto the microcontroller.
+2. Open 'nRF Connect for Desktop' and install the â€˜Programmerâ€™ app to flash the project onto the microcontroller.
 
 With these steps, you should have successfully set up your development and flashing environment for the NRF-Neuron project.
