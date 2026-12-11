@@ -2,7 +2,7 @@
 
 ## GLUPSK fork
 
-Dygma's Sonsei firmware 1.2.0 (tag `Sonsei_v1.2.0`) with fixes for Autoshift and Superkeys, Unshift for keys set to carry Shift, and shifted Autoshift keys.
+Dygma's Sonsei firmware 1.2.0 (tag `Sonsei_v1.2.0`) with fixes for Autoshift, Superkeys and CapsWord, Unshift for keys set to carry Shift, and shifted Autoshift keys.
 The fixed firmware is on branch `sonsei-v1.2.0-glupsk`. Branch `main` is Dygma's code, unchanged.
 
 <div align="center"><a href="sonsei.jpg"><img src="sonsei.jpg" alt="Dygma Sonsei on a Lenovo Yoga 14 inch" width="300"></a></div>
@@ -24,6 +24,8 @@ Only the key logic on the "Neuron" main chip (nRF52840). Everything else is Dygm
   - Keys rolled after a Superkey are typed once and in order. A Superkey's Space followed quickly by "(" typed "( (" instead of " (".
   - Keys are no longer typed twice when a Superkey fires with Shift held.
   - A quick second tap of a Superkey is no longer lost.
+- CapsWord, in [kaleidoscope_adapter, branch `sonsei-v1.2.0-glupsk`](https://github.com/glupsk/kaleidoscope_adapter/tree/sonsei-v1.2.0-glupsk):
+  - CapsWord now works from a Superkey. On a Superkey's tap or double tap, it never switched on ([Dygmalab/Bazecor#1163](https://github.com/Dygmalab/Bazecor/issues/1163)). A Superkey with Shift on hold and CapsWord on double tap now does both.
 - Unshift, a new plugin in [kaleidoscope_adapter, branch `sonsei-v1.2.0-glupsk`](https://github.com/glupsk/kaleidoscope_adapter/tree/sonsei-v1.2.0-glupsk):
   - A key set to carry Shift, such as Shift+1 for "!", types its unshifted character while Shift is held: Shift and "!" type "1". This applies to every such key on every layer, but not to Shift that Autoshift or CapsWord adds.
   - A key pressed after it, while Shift is still held, gets Shift again.
@@ -32,7 +34,7 @@ Only the key logic on the "Neuron" main chip (nRF52840). Everything else is Dygm
   - An Autoshift key with Shift the other way round: a tap types the shifted character and a long press the unshifted one, for example "!" and "1". With Shift held it types the unshifted one.
   - Bazecor has no picker for it. In the Layout Editor, choose "Custom Keycode" and enter `D02D` plus the key's HID code, in hex: `D04B` for "!" and "1". It works for the same keys as Autoshift: letters, digits and punctuation.
 
-On this branch, `libraries` points at glupsk's NeuronWirelessLibs fork, whose `kaleidoscope_adapter` points at glupsk's kaleidoscope_adapter fork, which brings in both sets of fixes, Unshift and shifted Autoshift keys. All other sub-repos are Dygma's, at the commits Sonsei 1.2.0 uses.
+On this branch, `libraries` points at the glupsk NeuronWirelessLibs fork, whose `kaleidoscope_adapter` points at the glupsk kaleidoscope_adapter fork, which brings in all of the changes above. All other sub-repos are Dygma's, at the commits Sonsei 1.2.0 uses.
 
 ## GLUPSK clone
 
@@ -77,7 +79,7 @@ Tested on Ubuntu 26.04 in WSL.
    PATH="$ARM_GCC:$PATH" make release SONSEI_NEURON_FW_VERSION=v1.2.0 SONSEI_FW_VERSION=v1.2.0+glupsk
    ```
 
-   The result is `release/NeuronWireless_sonsei_sealed.bin`. The build is reproducible, so its SHA-256 should be `0dd3fc4ce868e23a7d8ed46d819c80c1a24dfae3eacbefd740ef3e19d207649f`.
+   The result is `release/NeuronWireless_sonsei_sealed.bin`. The build is reproducible, so its SHA-256 should be `df78edfcf2b3e3f034a3f7bb8addfa2fca4c4670ba5646ec2768efe3a38ed9c2`.
 
    `v1.2.0+glupsk` is the version Bazecor shows. Bazecor ignores the part after `+`, so it treats this as 1.2.0 and doesn't offer to replace it with Dygma's 1.2.0.
 
