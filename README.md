@@ -2,7 +2,7 @@
 
 ## GLUPSK fork
 
-Dygma's Sonsei firmware 1.2.0 (tag `Sonsei_v1.2.0`) with fixes for Autoshift and Superkeys.
+Dygma's Sonsei firmware 1.2.0 (tag `Sonsei_v1.2.0`) with fixes for Autoshift and Superkeys, and Unshift for keys set to carry Shift.
 The fixed firmware is on branch `sonsei-v1.2.0-glupsk`. Branch `main` is Dygma's code, unchanged.
 
 <div align="center"><a href="sonsei.jpg"><img src="sonsei.jpg" alt="Dygma Sonsei on a Lenovo Yoga 14 inch" width="300"></a></div>
@@ -24,8 +24,12 @@ Only the key logic on the "Neuron" main chip (nRF52840). Everything else is Dygm
   - Keys rolled after a Superkey are typed once and in order. A Superkey's Space followed quickly by "(" typed "( (" instead of " (".
   - Keys are no longer typed twice when a Superkey fires with Shift held.
   - A quick second tap of a Superkey is no longer lost.
+- Unshift, a new plugin in [kaleidoscope_adapter, branch `sonsei-v1.2.0-glupsk`](https://github.com/glupsk/kaleidoscope_adapter/tree/sonsei-v1.2.0-glupsk):
+  - A key set to carry Shift, such as Shift+1 for "!", types its unshifted character while Shift is held: Shift and "!" type "1". This applies to every such key on every layer, but not to Shift that Autoshift or CapsWord adds.
+  - A key pressed after it, while Shift is still held, gets Shift again.
+  - Still open: if Shift and the key go down in the very same millisecond, the key can still come out shifted.
 
-On this branch, `libraries` points at glupsk's NeuronWirelessLibs fork, whose `kaleidoscope_adapter` points at glupsk's kaleidoscope_adapter fork, which brings in both sets of fixes. All other sub-repos are Dygma's, at the commits Sonsei 1.2.0 uses.
+On this branch, `libraries` points at glupsk's NeuronWirelessLibs fork, whose `kaleidoscope_adapter` points at glupsk's kaleidoscope_adapter fork, which brings in both sets of fixes and Unshift. All other sub-repos are Dygma's, at the commits Sonsei 1.2.0 uses.
 
 ## GLUPSK clone
 
@@ -70,7 +74,7 @@ Tested on Ubuntu 26.04 in WSL.
    PATH="$ARM_GCC:$PATH" make release SONSEI_NEURON_FW_VERSION=v1.2.0 SONSEI_FW_VERSION=v1.2.0+glupsk
    ```
 
-   The result is `release/NeuronWireless_sonsei_sealed.bin`. The build is reproducible, so its SHA-256 should be `e30e84f9fafd8e857e8e8c7edf168acb720d9c56857e9e6d1cd5a2e2fe05577e`.
+   The result is `release/NeuronWireless_sonsei_sealed.bin`. The build is reproducible, so its SHA-256 should be `eb80d05c7be29476d6fecb68a70a60c973a2df34fed95fd919a22fc4fada31a5`.
 
    `v1.2.0+glupsk` is the version Bazecor shows. Bazecor ignores the part after `+`, so it treats this as 1.2.0 and doesn't offer to replace it with Dygma's 1.2.0.
 
