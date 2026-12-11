@@ -24,6 +24,7 @@ Only the key logic on the "Neuron" main chip (nRF52840). Everything else is Dygm
   - Keys rolled after a Superkey are typed once and in order. A Superkey's Space followed quickly by "(" typed "( (" instead of " (".
   - Keys are no longer typed twice when a Superkey fires with Shift held.
   - A quick second tap of a Superkey is no longer lost.
+  - A Superkey with Shift on its tap stays Shift while it is held, when a letter interrupts it before the hold time. Shift and a quick "abc" typed "abc" instead of "ABC": the Superkey sent an empty action right after the Shift and let it go. This hit Superkeys with more than a tap and a hold set; the others run as qukeys. Any other modifier on the tap stays held the same way, while a character tap such as Space is still typed once.
 - CapsWord, in [kaleidoscope_adapter, branch `sonsei-v1.2.0-glupsk`](https://github.com/glupsk/kaleidoscope_adapter/tree/sonsei-v1.2.0-glupsk):
   - CapsWord now works from a Superkey. On a Superkey's tap or double tap, it never switched on ([Dygmalab/Bazecor#1163](https://github.com/Dygmalab/Bazecor/issues/1163)). A Superkey with Shift on hold and CapsWord on double tap now does both.
 - Unshift, a new plugin in [kaleidoscope_adapter, branch `sonsei-v1.2.0-glupsk`](https://github.com/glupsk/kaleidoscope_adapter/tree/sonsei-v1.2.0-glupsk):
@@ -79,7 +80,7 @@ Tested on Ubuntu 26.04 in WSL.
    PATH="$ARM_GCC:$PATH" make release SONSEI_NEURON_FW_VERSION=v1.2.0 SONSEI_FW_VERSION=v1.2.0+glupsk
    ```
 
-   The result is `release/NeuronWireless_sonsei_sealed.bin`. The build is reproducible, so its SHA-256 should be `df78edfcf2b3e3f034a3f7bb8addfa2fca4c4670ba5646ec2768efe3a38ed9c2`.
+   The result is `release/NeuronWireless_sonsei_sealed.bin`. The build is reproducible, so its SHA-256 should be `0a294a364d5a5c838f24695376cd2042535676df8dc43fb019b881dcf989381b`.
 
    `v1.2.0+glupsk` is the version Bazecor shows. Bazecor ignores the part after `+`, so it treats this as 1.2.0 and doesn't offer to replace it with Dygma's 1.2.0.
 
