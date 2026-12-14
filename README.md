@@ -87,12 +87,12 @@ Tested on Ubuntu 26.04 in WSL.
    ```bash
    cd NeuronWireless_sonsei/build
    rm -rf release
-   PATH="$ARM_GCC:$PATH" make release SONSEI_NEURON_FW_VERSION=v1.2.0 SONSEI_FW_VERSION=v1.2.0+glupsk
+   PATH="$ARM_GCC:$PATH" make release SONSEI_NEURON_FW_VERSION=v1.2.0 SONSEI_FW_VERSION=v1.2.0+glupsk2
    ```
 
-   The result is `release/NeuronWireless_sonsei_sealed.bin`. The build is reproducible, so its SHA-256 should be `cb11d5c45a629835c4473a35c85d64c80c3539ded7a42ccfab1484c97387c11d`.
+   The result is `release/NeuronWireless_sonsei_sealed.bin`. The build is reproducible, so its SHA-256 should be `5e9adcb6e8381bda8c0217368e4499803017fb6b07769d207dc26061aa78ebe6`.
 
-   `v1.2.0+glupsk` is the version Bazecor shows. Bazecor ignores the part after `+`, so it treats this as 1.2.0 and doesn't offer to replace it with Dygma's 1.2.0.
+   `v1.2.0+glupsk2` is the version Bazecor shows. Bazecor ignores the part after `+`, so it treats this as 1.2.0 and doesn't offer to replace it with Dygma's 1.2.0.
 
 ## GLUPSK install with Bazecor
 
