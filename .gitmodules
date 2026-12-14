@@ -1,4 +1,4 @@
 [submodule "libraries"]
 	path = libraries
 	url = https://github.com/glupsk/NeuronWirelessLibs.git
-	branch = sonsei-v1.2.0-glupsk
+	branch = ledlive

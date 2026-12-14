@@ -327,6 +327,7 @@ SRCSCXX += $(LIB_ROOT_DIR)/NeuronLedLibrary/layers/LEDDevice-Remote.cpp
 SRCSCXX += $(LIB_ROOT_DIR)/NeuronLedLibrary/layers/LEDLayers.cpp
 SRCSCXX += $(LIB_ROOT_DIR)/NeuronLedLibrary/effects/LEDEffect.cpp
 SRCSCXX += $(LIB_ROOT_DIR)/NeuronLedLibrary/effects/LEDEffect-BatteryStatus.cpp
+SRCSCXX += $(LIB_ROOT_DIR)/NeuronLedLibrary/effects/LEDEffect-Rain.cpp
 SRCSCXX += $(LIB_ROOT_DIR)/NeuronLedLibrary/effects/LEDEffect-Bluetooth-Pairing-Defy.cpp
 SRCSCXX += $(LIB_ROOT_DIR)/NeuronLedLibrary/effects/LEDEffect-Rainbow-Defy.cpp
 SRCSCXX += $(LIB_ROOT_DIR)/NeuronLedLibrary/effects/LEDEffect-SolidColor-Defy.cpp
