@@ -101,7 +101,7 @@ These steps are from installing this build with Bazecor 1.13.0 on Windows.
 6. Click "Add custom firmware". The version box now says "Custom firmware".
 7. Click "Reflash".
 8. Click "Let's start".
-9. Beyond this is the point of no return. Follow the on-screen instruction "Tap the Top Left Key". Bazecor flashes right half, left half and then the Neuron.
+9. Beyond this is the point of no return. Follow the on-screen instruction "Tap the Top Left Key". Bazecor flashes the keyscanner and then the Neuron.
 10. Click "Restore last backup".
 11. Right away, before switching keyboard to BT, remove the bluetooth pairing on every device it was paired with. Only when pairings are gone from all devices, set the switch to BT and pair it again. If any device still has the old pairing while BT is switched on and pairing, the keyboard can end up in some kind of "undefined" state.
     - Trivia: This accidentally happened to me when I updated to the latest firmware soon after receiving the keyboard. One of my computers tried to connect over BT while my keyboard was in BT pairing and caused the keyboard to go dark and unresponsive. After switching between USB/OFF/BT a few times in shear panic! I eventually saw the keyboard appear in Bazecor. All key and light settings were zeroed out (probably part reason the keyb appeared unresponsive) so I did a successful factory reset. I haven't looked into the issue further, so I can't provide further detail regarding exactly what caused it or which of the things I tried finally solved it. 
