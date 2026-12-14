@@ -2,14 +2,14 @@
 
 ## GLUPSK fork
 
-Dygma's Sonsei firmware 1.2.0 (tag `Sonsei_v1.2.0`) with fixes for Autoshift, Superkeys and CapsWord, Unshift for keys set to carry Shift, and shifted Autoshift keys.
+Dygma's Sonsei firmware 1.2.0 (tag `Sonsei_v1.2.0`) with fixes for Autoshift, Superkeys and CapsWord, Unshift for keys set to carry Shift, shifted Autoshift keys, and LED features: key colors set live from the computer, a digital rain effect, and keys that toggle an LED effect or step the brightness.
 The fixed firmware is on branch `sonsei-v1.2.0-glupsk`. Branch `main` is Dygma's code, unchanged.
 
 <div align="center"><a href="sonsei.jpg"><img src="sonsei.jpg" alt="Dygma Sonsei on a Lenovo Yoga 14 inch" width="300"></a></div>
 
 ## GLUPSK changes
 
-Only the key logic on the "Neuron" main chip (nRF52840). Everything else is Dygma's 1.2.0 code.
+Only the key and LED logic on the "Neuron" main chip (nRF52840). Everything else is Dygma's 1.2.0 code.
 
 - Autoshift, in [kaleidoscope_adapter, branch `fix-autoshift-rollover`](https://github.com/glupsk/kaleidoscope_adapter/tree/fix-autoshift-rollover):
   - A fast roll no longer types its first key twice: "mou" came out as "momu".
@@ -35,7 +35,17 @@ Only the key logic on the "Neuron" main chip (nRF52840). Everything else is Dygm
   - An Autoshift key with Shift the other way round: a tap types the shifted character and a long press the unshifted one, for example "!" and "1". With Shift held it types the unshifted one.
   - Bazecor has no picker for it. In the Layout Editor, choose "Custom Keycode" and enter `D02D` plus the key's HID code, in hex: `D04B` for "!" and "1". It works for the same keys as Autoshift: letters, digits and punctuation.
 
-On this branch, `libraries` points at the glupsk NeuronWirelessLibs fork, whose `kaleidoscope_adapter` points at the glupsk kaleidoscope_adapter fork, which brings in all of the changes above. All other sub-repos are Dygma's, at the commits Sonsei 1.2.0 uses.
+## GLUPSK LED changes
+
+In [NeuronLedLibrary, branch `sonsei-v1.2.0-glupsk`](https://github.com/glupsk/NeuronLedLibrary/tree/sonsei-v1.2.0-glupsk), [kaleidoscope_adapter, branch `sonsei-v1.2.0-glupsk`](https://github.com/glupsk/kaleidoscope_adapter/tree/sonsei-v1.2.0-glupsk) and [NeuronWirelessLibs, branch `sonsei-v1.2.0-glupsk`](https://github.com/glupsk/NeuronWirelessLibs/tree/sonsei-v1.2.0-glupsk). None of it writes to the keyboard's flash: a restart brings back the saved colors and brightness.
+
+- Live LEDs: `led.live.*` Focus commands, the protocol Bazecor uses, set the palette, the key colors and the backlight brightness in RAM from a program on the computer. The comment that starts with `led.live.palette` in LEDManager.cpp lists the commands and when live mode ends.
+- Rain, a new LED effect: "Matrix" digital rain down the key columns, drawn by the Neuron. Typing makes it fall faster, and a key pressed in the four rows above the thumb keys starts a drop at the top of its column. `led.rain.*` commands change its colors, speed, density, trail and more, in RAM; the comment that starts with `led.rain.color` in LEDEffect-Rain.cpp lists them. It is the last effect the LED effect key steps to.
+- Toggle-effect keys: switch to an LED effect, and back to the one before on the next press. In the Layout Editor, choose "Custom Keycode" and enter `4310` plus the effect's number, in hex: `4310` for the layer colors, `4311` for Rainbow, `4319` for the rain.
+- LED brightness keys: step the backlight brightness down or up, about 26% a step, whatever effect shows. Custom keycodes `4320` and `4321`. The brightness they set lasts until the connection to the computer drops.
+- The Neuron sends up to 4 packets per message to the keyscanner, instead of 1.
+
+On this branch, `libraries` points at the glupsk NeuronWirelessLibs fork, whose `kaleidoscope_adapter` and `NeuronLedLibrary` point at the glupsk forks, which bring in all of the changes above. All other sub-repos are Dygma's, at the commits Sonsei 1.2.0 uses.
 
 ## GLUPSK clone
 
